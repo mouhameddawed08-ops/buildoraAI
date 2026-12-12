@@ -368,3 +368,76 @@ body {
 #downloadBtn:not(:disabled):hover {
   background: #6555df;
 }
+/* AI Website Editor */
+.ai-edit-section {
+  margin-top: 35px;
+  padding: 30px;
+  background: linear-gradient(135deg, #111a35, #1b1740);
+  border: 1px solid #5145a5;
+  border-radius: 18px;
+  box-shadow: 0 8px 30px rgba(75, 65, 180, 0.18);
+}
+
+.ai-edit-header span {
+  color: #a78bfa;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+.ai-edit-header h2 {
+  color: #ffffff;
+  font-size: 25px;
+  margin: 12px 0;
+}
+
+.ai-edit-header p {
+  color: #b8c1d9;
+  margin-bottom: 20px;
+}
+
+#editPrompt {
+  width: 100%;
+  min-height: 110px;
+  padding: 16px;
+  background: #0b1228;
+  color: #ffffff;
+  border: 1px solid #46527a;
+  border-radius: 12px;
+  font-size: 15px;
+  resize: vertical;
+  outline: none;
+}
+
+#editPrompt:focus {
+  border-color: #8b5cf6;
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+}
+
+#editBtn {
+  margin-top: 16px;
+  padding: 13px 24px;
+  background: linear-gradient(90deg, #6366f1, #9333ea);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+#editBtn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.15);
+}
+
+#editBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+#editStatus {
+  margin-top: 14px;
+  color: #c4b5fd;
+  font-size: 14px;
+}
