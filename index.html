@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buildora AI - Build Anything</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="logo">✦ Buildora <span>AI</span></div>
+
+    <button class="new-project">+ New Project</button>
+
+    <div class="menu-title">WORKSPACE</div>
+    <div class="menu-item active">⌂ Dashboard</div>
+    <div class="menu-item">◈ My Projects</div>
+    <div class="menu-item">◷ History</div>
+
+    <div class="sidebar-bottom">
+      <div class="menu-item">⚙ Settings</div>
+      <div class="profile">
+        <div class="avatar">B</div>
+        <div>
+          <strong>My Workspace</strong>
+          <small>Free Plan</small>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <span>Workspace / Dashboard</span>
+      <button class="upgrade">Upgrade Plan ↗</button>
+    </header>
+
+    <section class="hero">
+      <div class="tag">✦ YOUR AI WEBSITE BUILDER</div>
+      <h1>Build anything with<br><span>Buildora AI.</span></h1>
+      <p>Turn your ideas into beautiful websites using AI.</p>
+
+      <div class="builder">
+        <textarea id="prompt" placeholder="Describe the website you want to create..."></textarea>
+        <div class="builder-bottom">
+          <span>✦ AI Website Generator</span>
+          <button id="buildBtn">Generate ↗</button>
+        </div>
+      </div>
+
+      <div id="status"></div>
+    </section>
+
+    <section class="projects">
+      <div class="section-heading">
+        <h2>Start creating</h2>
+        <span>Explore your possibilities</span>
+      </div>
+
+      <div class="cards">
+        <div class="card">
+          <div class="card-icon">🌐</div>
+          <h3>Business Website</h3>
+          <p>Create a professional website for your business.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-icon">🛍️</div>
+          <h3>Online Store</h3>
+          <p>Build an online shop for your products.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-icon">📱</div>
+          <h3>Web Application</h3>
+          <p>Turn your idea into a useful web application.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
