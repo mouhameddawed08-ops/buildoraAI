@@ -1,4 +1,14 @@
+import { BuildoraClient } from "https://ais-dev-vyl43n3db7die4xoldqbyb-654960586800.europe-west2.run.app/buildora-client.js";
 
+const engine = new BuildoraClient({
+  baseUrl: "https://ais-dev-vyl43n3db7die4xoldqbyb-654960586800.europe-west2.run.app"
+});
+
+const editPrompt = document.getElementById("editPrompt");
+const editBtn = document.getElementById("editBtn");
+const editStatus = document.getElementById("editStatus");
+
+let editHistory = [];
 const promptInput = document.getElementById("prompt");
 const buildBtn = document.getElementById("buildBtn");
 const previewFrame = document.getElementById("previewFrame");
@@ -475,7 +485,7 @@ function createWebsite(description) {
   downloadBtn.disabled = false;
 }
 
-buildBtn.addEventListener("click", () => {
+buildBtn.addEventListener("click", async () => {
   const description = promptInput.value.trim();
 
   if (!description) {
@@ -483,8 +493,47 @@ buildBtn.addEventListener("click", () => {
     return;
   }
 
-  status.textContent = "Creating your website...";
-  createWebsite(description);
+  buildBtn.disabled = true;
+  downloadBtn.disabled = true;
+  status.textContent = "AI is creating your website...";
+
+  try {
+    const response = await fetch(
+      "https://ais-dev-vyl43n3db7die4xoldqbyb-654960586800.europe-west2.run.app/api/generate",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ description })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.ok || !data.html) {
+      throw new Error(data?.error?.message || "Generation failed.");
+    }
+
+    generatedWebsite = data.html;
+    editHistory = [{
+  role: "user",
+  content: description
+}];
+
+editBtn.disabled = false;
+    previewFrame.srcdoc = generatedWebsite;
+
+    status.textContent = "Your AI website is ready!";
+    downloadBtn.disabled = false;
+
+  } catch (error) {
+    console.error(error);
+    status.textContent = "Error: " + error.message;
+
+  } finally {
+    buildBtn.disabled = false;
+  }
 });
 
 downloadBtn.addEventListener("click", () => {
@@ -503,5 +552,53 @@ downloadBtn.addEventListener("click", () => {
 
   URL.revokeObjectURL(url);
 });
+editBtn.addEventListener("click", async () => {
+  const instruction = editPrompt.value.trim();
 
+  if (!generatedWebsite) {
+    editStatus.textContent = "Generate a website first.";
+    return;
+  }
+
+  if (!instruction) {
+    editStatus.textContent = "Describe the changes first.";
+    return;
+  }
+
+  editBtn.disabled = true;
+  editStatus.textContent = "AI is editing your website...";
+
+  try {
+    const result = await engine.editWebsite(
+      {
+        currentHtml: generatedWebsite,
+        instruction,
+        history: editHistory
+      },
+      {
+        onLoadingChange: (loading) => {
+          editStatus.textContent = loading
+            ? "AI is editing your website..."
+            : "Applying changes...";
+        }
+      }
+    );
+
+    generatedWebsite = result.html;
+    previewFrame.srcdoc = generatedWebsite;
+
+    editHistory.push(
+      { role: "user", content: instruction },
+      { role: "assistant", content: result.summary }
+    );
+
+    editPrompt.value = "";
+    editStatus.textContent = "Website updated successfully!";
+  } catch (error) {
+    console.error(error);
+    editStatus.textContent = "Edit failed: " + error.message;
+  } finally {
+    editBtn.disabled = false;
+  }
+});
 
