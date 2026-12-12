@@ -3,7 +3,8 @@ const promptInput = document.getElementById("prompt");
 const buildBtn = document.getElementById("buildBtn");
 const status = document.getElementById("status");
 const previewFrame = document.getElementById("previewFrame");
-
+const downloadBtn = document.getElementById("downloadBtn");
+let generatedWebsite = "";
 buildBtn.addEventListener("click", function () {
   const description = promptInput.value.trim();
 
@@ -65,7 +66,25 @@ buildBtn.addEventListener("click", function () {
     </body>
     </html>
   `;
+generatedWebsite = website;
+previewFrame.srcdoc = generatedWebsite;
 
-  previewFrame.srcdoc = website;
-  status.textContent = "✓ Preview generated successfully!";
+downloadBtn.disabled = false;
+status.textContent = "✓ Preview generated successfully!";
+});
+downloadBtn.addEventListener("click", function () {
+  if (!generatedWebsite) return;
+
+  const blob = new Blob([generatedWebsite], {
+    type: "text/html"
+  });
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "my-website.html";
+  link.click();
+
+  URL.revokeObjectURL(url);
 });
