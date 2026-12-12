@@ -1,11 +1,80 @@
 
 const promptInput = document.getElementById("prompt");
 const buildBtn = document.getElementById("buildBtn");
-const status = document.getElementById("status");
 const previewFrame = document.getElementById("previewFrame");
+const status = document.getElementById("status");
 const downloadBtn = document.getElementById("downloadBtn");
 
 let generatedWebsite = "";
+
+function detectType(text) {
+  const value = text.toLowerCase();
+
+  if (/store|shop|ecommerce|e-commerce|products|fashion|clothing|electronics/.test(value)) return "store";
+  if (/restaurant|cafe|coffee|food|pizza|menu/.test(value)) return "restaurant";
+  if (/portfolio|designer|developer|photographer|personal/.test(value)) return "portfolio";
+  if (/agency|company|business|corporate|services/.test(value)) return "business";
+  if (/blog|news|articles|magazine/.test(value)) return "blog";
+
+  return "landing";
+}
+
+const designs = {
+  store: {
+    name: "NOVA MARKET",
+    subtitle: "Discover products you'll love.",
+    color: "#2563eb",
+    background: "#f5f7fb",
+    sections: ["Featured Products", "Shop by Category", "Special Offers"],
+    cards: ["Wireless Headphones", "Smart Watch", "Modern Laptop"],
+    button: "Shop Now"
+  },
+  restaurant: {
+    name: "THE TASTE HOUSE",
+    subtitle: "Fresh food. Beautiful moments.",
+    color: "#c56b35",
+    background: "#fff8f0",
+    sections: ["Our Menu", "Today's Specials", "Visit Our Restaurant"],
+    cards: ["Italian Pasta", "Fresh Pizza", "Classic Burger"],
+    button: "Explore Menu"
+  },
+  portfolio: {
+    name: "CREATIVE STUDIO",
+    subtitle: "Turning ideas into digital experiences.",
+    color: "#8055db",
+    background: "#f7f4ff",
+    sections: ["Selected Projects", "My Skills", "About Me"],
+    cards: ["Brand Identity", "Web Design", "Creative Projects"],
+    button: "View My Work"
+  },
+  business: {
+    name: "NEXUS COMPANY",
+    subtitle: "Building better solutions for tomorrow.",
+    color: "#16856b",
+    background: "#f1faf7",
+    sections: ["Our Services", "Why Choose Us", "Meet Our Team"],
+    cards: ["Web Solutions", "Digital Strategy", "Business Consulting"],
+    button: "Get Started"
+  },
+  blog: {
+    name: "THE DAILY EDIT",
+    subtitle: "Ideas, stories and inspiration.",
+    color: "#bd642b",
+    background: "#fff9f3",
+    sections: ["Latest Articles", "Popular Stories", "Explore Topics"],
+    cards: ["Technology Today", "Creative Thinking", "Future Trends"],
+    button: "Read More"
+  },
+  landing: {
+    name: "YOUR NEXT BIG IDEA",
+    subtitle: "A fresh digital experience starts here.",
+    color: "#5367e8",
+    background: "#f4f6ff",
+    sections: ["What We Offer", "Our Features", "Get In Touch"],
+    cards: ["Simple Experience", "Modern Design", "Made For You"],
+    button: "Discover More"
+  }
+};
 
 function escapeHTML(value) {
   return value.replace(/[&<>"']/g, char => ({
@@ -13,300 +82,122 @@ function escapeHTML(value) {
     "<": "&lt;",
     ">": "&gt;",
     '"': "&quot;",
-    "'": "&#39;"
+    "'": "&#039;"
   })[char]);
 }
 
-function detectWebsite(description) {
-  const text = description.toLowerCase();
-
-  if (/store|shop|ecommerce|e-commerce|clothing|electronics/.test(text)) {
-    return "store";
-  }
-
-  if (/portfolio|personal|designer|developer|photographer/.test(text)) {
-    return "portfolio";
-  }
-
-  if (/restaurant|cafe|coffee|food|pizza/.test(text)) {
-    return "restaurant";
-  }
-
-  if (/agency|business|company|corporate|services/.test(text)) {
-    return "business";
-  }
-
-  if (/blog|news|article|magazine/.test(text)) {
-    return "blog";
-  }
-
-  return "landing";
-}
-
-const templates = {
-  store: {
-    name: "NOVA STORE",
-    headline: "Everything You Need, In One Place.",
-    subtitle: "Discover our latest collection and explore products made for you.",
-    color: "#2878f0",
-    background: "#0d1424",
-    cards: ["Featured Products", "New Arrivals", "Special Offers"],
-    button: "Explore Collection",
-    layout: "store"
-  },
-
-  portfolio: {
-    name: "MY PORTFOLIO",
-    headline: "Ideas Become Experiences.",
-    subtitle: "A creative space showcasing projects, skills and achievements.",
-    color: "#b18aff",
-    background: "#171321",
-    cards: ["My Projects", "My Skills", "About Me"],
-    button: "View My Work",
-    layout: "portfolio"
-  },
-
-  restaurant: {
-    name: "THE TASTE",
-    headline: "A Taste Worth Remembering.",
-    subtitle: "Fresh ingredients, memorable flavors and a welcoming atmosphere.",
-    color: "#e49b48",
-    background: "#21170f",
-    cards: ["Our Menu", "Our Story", "Reservations"],
-    button: "Explore Menu",
-    layout: "restaurant"
-  },
-
-  business: {
-    name: "NEXUS AGENCY",
-    headline: "Build Your Next Big Idea.",
-    subtitle: "We help businesses grow with thoughtful and modern solutions.",
-    color: "#31c6a0",
-    background: "#101d22",
-    cards: ["Our Services", "Our Team", "Contact Us"],
-    button: "Work With Us",
-    layout: "business"
-  },
-
-  blog: {
-    name: "THE DAILY",
-    headline: "Stories That Matter.",
-    subtitle: "Fresh perspectives, useful ideas and stories worth reading.",
-    color: "#ed8d58",
-    background: "#211814",
-    cards: ["Latest Stories", "Popular Articles", "Our Writers"],
-    button: "Read Articles",
-    layout: "blog"
-  },
-
-  landing: {
-    name: "YOUR BRAND",
-    headline: "Make Your Ideas Reality.",
-    subtitle: "A modern digital experience designed around your vision.",
-    color: "#8b78ff",
-    background: "#111426",
-    cards: ["Discover", "Features", "Get Started"],
-    button: "Get Started",
-    layout: "landing"
-  }
-};
-
 function createWebsite(description) {
-  const type = detectWebsite(description);
-  const data = templates[type];
+  const type = detectType(description);
+  const design = designs[type];
   const safeDescription = escapeHTML(description);
 
-  let cardsHTML = data.cards.map((item, index) => `
-    <article class="card">
-      <div class="number">0${index + 1}</div>
-      <h2>${item}</h2>
-      <p>Discover more about ${item.toLowerCase()} and what makes us different.</p>
-      <a href="#contact">Learn More ↗</a>
+  const cards = design.cards.map((item, index) => `
+    <article class="item">
+      <div class="item-art art-${index + 1}">${index + 1}</div>
+      <h3>${item}</h3>
+      <p>Discover something special, designed with quality and care.</p>
+      <a href="#contact" class="small-link">${design.button} →</a>
     </article>
   `).join("");
 
-  let extraContent = "";
+  const sections = design.sections.map((section, index) => `
+    <section class="section ${index === 1 ? "alternate" : ""}">
+      <div class="section-heading">
+        <span>0${index + 1} / EXPLORE</span>
+        <h2>${section}</h2>
+      </div>
+      ${index === 0 ? `<div class="cards">${cards}</div>` : `
+        <div class="feature">
+          <div class="feature-number">0${index + 1}</div>
+          <div>
+            <h3>${section}</h3>
+            <p>We create experiences that bring your ideas to life. Explore our world and discover what makes us different.</p>
+          </div>
+        </div>
+      `}
+    </section>
+  `).join("");
 
-  if (type === "store") {
-    extraContent = `
-      <div class="product-grid">
-        <div class="product">⌚<h3>Smart Watches</h3><p>Modern technology</p></div>
-        <div class="product">🎧<h3>Audio Products</h3><p>Premium sound</p></div>
-        <div class="product">💻<h3>Accessories</h3><p>Upgrade your setup</p></div>
-      </div>`;
-  }
-
-  if (type === "portfolio") {
-    extraContent = `
-      <div class="portfolio-grid">
-        <div class="work">Creative Design</div>
-        <div class="work">Digital Projects</div>
-        <div class="work">My Experience</div>
-      </div>`;
-  }
-
-  if (type === "restaurant") {
-    extraContent = `
-      <div class="menu-grid">
-        <div class="menu-item">🍕<h3>Signature Pizza</h3></div>
-        <div class="menu-item">🍝<h3>Fresh Pasta</h3></div>
-        <div class="menu-item">☕<h3>Special Coffee</h3></div>
-      </div>`;
-  }
-
-  return `
-<!DOCTYPE html>
+  generatedWebsite = `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${data.name}</title>
+<title>${design.name}</title>
 <style>
-* { box-sizing:border-box; }
-html { scroll-behavior:smooth; }
-body {
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:${data.background};
-  color:white;
-}
-nav {
-  padding:25px 8%;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  border-bottom:1px solid #ffffff18;
-}
-.logo { font-size:21px;font-weight:800;letter-spacing:2px; }
-nav a { color:#c8c8d5;text-decoration:none;margin-left:22px;font-size:13px; }
-.hero {
-  min-height:480px;
-  padding:100px 8%;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  background:radial-gradient(ellipse at 80% 20%,${data.color}40,transparent 55%);
-}
-.tag {
-  color:${data.color};
-  letter-spacing:3px;
-  font-size:11px;
-  font-weight:bold;
-}
-h1 {
-  max-width:850px;
-  font-size:clamp(42px,7vw,78px);
-  line-height:1.05;
-  margin:25px 0;
-}
-.hero p { max-width:540px;color:#b5b9cb;line-height:1.8; }
-.cta {
-  display:inline-block;
-  width:fit-content;
-  margin-top:25px;
-  background:${data.color};
-  color:#101321;
-  padding:16px 25px;
-  border-radius:6px;
-  text-decoration:none;
-  font-weight:bold;
-}
-section.content { padding:75px 8%; }
-.section-title { font-size:32px;margin-bottom:35px; }
-.cards,.product-grid,.portfolio-grid,.menu-grid {
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
-  gap:20px;
-}
-.card,.product,.work,.menu-item {
-  background:#ffffff0c;
-  border:1px solid #ffffff20;
-  border-radius:12px;
-  padding:30px;
-  min-height:180px;
-}
-.number { color:${data.color};font-size:12px; }
-.card h2 { font-size:20px;margin-top:25px; }
-.card p { color:#aeb3c4;line-height:1.7;font-size:13px; }
-.card a { color:${data.color};text-decoration:none;font-size:13px; }
-.product,.menu-item { font-size:35px;text-align:center; }
-.product h3,.menu-item h3 { font-size:18px; }
-.product p { color:#aeb3c4;font-size:13px; }
-.work { display:grid;place-items:center;font-size:19px; }
-#contact { text-align:center;background:#ffffff08; }
-footer { text-align:center;padding:30px;color:#999db0;font-size:12px; }
-@media(max-width:600px) {
-  nav { padding:20px 5%; }
-  nav a { margin-left:8px;font-size:11px; }
-  .hero { padding:75px 6%; }
-  section.content { padding:55px 6%; }
-}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Arial,sans-serif;background:${design.background};color:#202334}
+a{text-decoration:none;color:inherit}
+nav{height:76px;display:flex;align-items:center;justify-content:space-between;padding:0 8%;background:white}
+.logo{font-size:21px;font-weight:900;color:${design.color}}
+nav .links{display:flex;gap:25px;font-size:14px}
+.hero{padding:105px 8% 115px;background:linear-gradient(120deg,${design.background},white);min-height:390px}
+.eyebrow{color:${design.color};font-size:12px;letter-spacing:3px;font-weight:bold}
+.hero h1{font-size:clamp(40px,7vw,76px);max-width:760px;margin:22px 0;line-height:1.05}
+.hero p{font-size:18px;color:#727789;max-width:600px;line-height:1.7}
+.cta{display:inline-block;margin-top:28px;background:${design.color};color:white;padding:15px 27px;border-radius:7px;font-weight:bold}
+.section{padding:85px 8%}
+.alternate{background:white}
+.section-heading span{font-size:11px;letter-spacing:2px;color:${design.color};font-weight:bold}
+.section-heading h2{font-size:36px;margin:12px 0 35px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.item{background:white;border-radius:14px;overflow:hidden;padding:20px;box-shadow:0 8px 35px #17203b0b}
+.item-art{height:155px;border-radius:9px;display:grid;place-items:center;font-size:48px;font-weight:bold;color:${design.color};background:${design.background}}
+.art-2{background:#e9eaf9}
+.art-3{background:#e9f3ef}
+.item h3{margin:20px 0 10px}
+.item p,.feature p{color:#777f90;line-height:1.7;font-size:14px}
+.small-link{display:inline-block;margin-top:16px;color:${design.color};font-weight:bold;font-size:13px}
+.feature{display:flex;gap:25px;align-items:center;max-width:700px;padding:30px;background:${design.background};border-radius:14px}
+.feature-number{font-size:45px;color:${design.color};font-weight:bold}
+.feature h3{font-size:23px;margin-bottom:10px}
+footer{background:#202334;color:white;padding:45px 8%;display:flex;justify-content:space-between;gap:20px}
+footer p{color:#b7bdcc;font-size:13px}
+@media(max-width:700px){nav{padding:0 5%}.links{gap:10px!important;font-size:11px!important}.hero,.section{padding:65px 6%}.cards{grid-template-columns:1fr}.hero h1{font-size:43px}footer{flex-direction:column}}
 </style>
 </head>
 <body>
 <nav>
-  <div class="logo">${data.name}</div>
-  <div>
-    <a href="#home">Home</a>
-    <a href="#features">Explore</a>
-    <a href="#contact">Contact</a>
-  </div>
+<div class="logo">${design.name}</div>
+<div class="links"><a href="#home">Home</a><a href="#explore">Explore</a><a href="#contact">Contact</a></div>
 </nav>
-
 <header class="hero" id="home">
-  <div class="tag">DESIGNED FOR YOUR VISION</div>
-  <h1>${data.headline}</h1>
-  <p>${data.subtitle}</p>
-  <p>Project brief: ${safeDescription}</p>
-  <a class="cta" href="#features">${data.button} ↗</a>
+<div class="eyebrow">WELCOME TO ${design.name}</div>
+<h1>${design.subtitle}</h1>
+<p>${safeDescription}</p>
+<a href="#explore" class="cta">${design.button}</a>
 </header>
-
-<section class="content" id="features">
-  <h2 class="section-title">Discover More</h2>
-  <div class="cards">${cardsHTML}</div>
-  ${extraContent}
-</section>
-
-<section class="content" id="contact">
-  <h2 class="section-title">Let's Create Something Great.</h2>
-  <p>Get in touch and discover what's possible.</p>
-  <a class="cta" href="mailto:hello@example.com">Contact Us</a>
-</section>
-
-<footer>© 2026 ${data.name}. Created with Buildora AI.</footer>
+<div id="explore">${sections}</div>
+<footer id="contact">
+<strong>${design.name}</strong>
+<p>Designed with Buildora AI · Your digital journey starts here.</p>
+</footer>
 </body>
 </html>`;
+
+  previewFrame.srcdoc = generatedWebsite;
+  status.textContent = "Your " + type + " website is ready!";
+  downloadBtn.disabled = false;
 }
 
-buildBtn.addEventListener("click", function () {
+buildBtn.addEventListener("click", () => {
   const description = promptInput.value.trim();
 
   if (!description) {
-    status.textContent = "Please describe your website first.";
+    status.textContent = "Please describe the website you want.";
     return;
   }
 
-  buildBtn.disabled = true;
-  status.textContent = "✦ Building your website...";
-
-  try {
-    generatedWebsite = createWebsite(description);
-    previewFrame.srcdoc = generatedWebsite;
-    downloadBtn.disabled = false;
-    status.textContent = "✓ Your website is ready!";
-  } catch (error) {
-    status.textContent = "Something went wrong. Please try again.";
-    console.error(error);
-  } finally {
-    buildBtn.disabled = false;
-  }
+  status.textContent = "Building your website...";
+  createWebsite(description);
 });
 
-downloadBtn.addEventListener("click", function () {
+downloadBtn.addEventListener("click", () => {
   if (!generatedWebsite) return;
 
   const blob = new Blob([generatedWebsite], {
-    type: "text/html;charset=utf-8"
+    type: "text/html"
   });
 
   const url = URL.createObjectURL(blob);
@@ -316,6 +207,6 @@ downloadBtn.addEventListener("click", function () {
   link.download = "buildora-website.html";
   link.click();
 
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  URL.revokeObjectURL(url);
 });
 
